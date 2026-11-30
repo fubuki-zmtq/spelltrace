@@ -388,7 +388,7 @@
       const eff = spell.effect || { type: spell.category === 'defense' ? 'shield' : 'damage' };
 
       if (spell.category === 'attack' || eff.type === 'damage') {
-        const baseDamage = Math.round(28 + len * 1.45);
+        const baseDamage = Math.round(35 + len * 1.85);
         const accMult = Math.max(0.5, 1 - spellUnfixedMisses * 0.08);
         let buffMult = 1.0;
         if (this.buffs.atk15 > 0) buffMult *= 1.5;
