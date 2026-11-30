@@ -2,8 +2,12 @@
   'use strict';
 
   const SITE_URL = 'https://fubuki-zmtq.github.io/spelltrace/';
-  const ENDLESS_DURATION_SEC = 60;
   const STORAGE_KEY = 'zmtq_spelltrace_records_v1';
+
+  const ENDLESS_MODES = {
+    '60': { id: '60', label: '1 MIN', sec: 60 },
+    '180': { id: '180', label: '3 MIN', sec: 180 }
+  };
 
   const DIFFICULTIES = {
     practice: {
@@ -11,9 +15,9 @@
       label: 'PRACTICE',
       playerHp: 100,
       enemyName: 'AUTOMATON // MK-I',
-      enemyHp: 300,
-      attackDamage: 15,
-      attackInterval: 10.0,
+      enemyHp: 250,
+      attackDamage: 8,
+      attackInterval: 14.0,
       warningTime: 3.0,
       clearBonus: 600
     },
@@ -22,9 +26,9 @@
       label: 'CHALLENGE',
       playerHp: 100,
       enemyName: 'AUTOMATON // MK-II',
-      enemyHp: 500,
-      attackDamage: 22,
-      attackInterval: 7.5,
+      enemyHp: 400,
+      attackDamage: 12,
+      attackInterval: 11.0,
       warningTime: 2.5,
       clearBonus: 1200
     },
@@ -33,9 +37,9 @@
       label: 'MASTER',
       playerHp: 100,
       enemyName: 'AUTOMATON // OMEGA',
-      enemyHp: 800,
-      attackDamage: 30,
-      attackInterval: 5.5,
+      enemyHp: 650,
+      attackDamage: 18,
+      attackInterval: 8.5,
       warningTime: 2.0,
       clearBonus: 2000
     }
@@ -50,7 +54,11 @@
   const UPDATE_LOGS = [
     {
       date: '2026/11/30',
-      text: 'ZMTQ SPELLTRACE 初期バージョンを公開しました。通常モード（3難易度）・無限モード・魔法12種を実装。'
+      text: '表記・フォントを調整しました。通常モードの難易度を調整しました。'
+    },
+    {
+      date: '2026/11/30',
+      text: 'ZMTQ SPELLTRACEを実装しました。'
     }
   ];
 
@@ -499,12 +507,13 @@
     spells: [],
     records: loadRecords(),
     selectedDifficulty: 'practice',
+    selectedEndlessTime: '60',
     mode: null,
     phase: 'home',
     normalSubPhase: 'category',
     battle: null,
     elapsedSec: 0,
-    endlessRemaining: ENDLESS_DURATION_SEC,
+    endlessRemaining: 60,
     rafId: null,
     lastFrameTime: 0,
     categoryEngines: {},
@@ -540,8 +549,10 @@
       const val = state.records[`normal_${diff}`];
       $(`rec-${diff}`).textContent = val ? `BEST: ${val.toLocaleString()}` : 'BEST: ---';
     });
-    const endlessVal = state.records['endless'];
-    $('rec-endless').textContent = endlessVal ? endlessVal.toLocaleString() : '---';
+    ['60', '180'].forEach((t) => {
+      const val = state.records[`endless_${t}`];
+      $(`rec-endless-${t}`).textContent = val ? `BEST: ${val.toLocaleString()}` : 'BEST: ---';
+    });
   }
 
   async function loadSpells() {
@@ -635,7 +646,7 @@
     state.mode = mode;
     state.phase = 'countdown';
     state.elapsedSec = 0;
-    state.endlessRemaining = ENDLESS_DURATION_SEC;
+    state.endlessRemaining = ENDLESS_MODES[state.selectedEndlessTime].sec;
     state.stats = { spellsCompleted: 0, correctChars: 0, totalMisses: 0, unfixedMisses: 0, won: false };
 
     switchScreen('game', () => {
@@ -667,9 +678,10 @@
       $('game-timer').textContent = '00.0s';
       renderBattleHUD();
     } else {
+      const eMode = ENDLESS_MODES[state.selectedEndlessTime];
       state.battle = null;
-      $('game-mode-badge').textContent = 'ENDLESS // TIME ATTACK';
-      $('game-timer').textContent = `${ENDLESS_DURATION_SEC.toFixed(1)}s`;
+      $('game-mode-badge').textContent = `ENDLESS // ${eMode.label}`;
+      $('game-timer').textContent = `${eMode.sec.toFixed(1)}s`;
       renderEndlessHUD();
     }
     $('category-panel').classList.add('hidden');
@@ -910,7 +922,8 @@
         renderBuffTags();
       }
     } else {
-      state.endlessRemaining = Math.max(0, ENDLESS_DURATION_SEC - state.elapsedSec);
+      const limitSec = ENDLESS_MODES[state.selectedEndlessTime].sec;
+      state.endlessRemaining = Math.max(0, limitSec - state.elapsedSec);
       $('game-timer').textContent = `${state.endlessRemaining.toFixed(1)}s`;
       if (state.endlessRemaining <= 0) {
         finishGame(true);
@@ -1014,14 +1027,17 @@
     });
     state.lastScore = score;
 
-    const recKey = state.mode === 'normal' ? `normal_${state.selectedDifficulty}` : 'endless';
+    const recKey = state.mode === 'normal'
+      ? `normal_${state.selectedDifficulty}`
+      : `endless_${state.selectedEndlessTime}`;
     const isNewRecord = (state.mode === 'endless' || won) ? saveRecord(recKey, score) : false;
     updateHomeRecords();
     sound.playFinish(won);
 
     switchScreen('result', () => {
       const cps = state.stats.correctChars / Math.max(1, state.elapsedSec);
-      $('result-mode-label').textContent = state.mode === 'normal' ? `NORMAL // ${diff.label}` : 'ENDLESS // 60s';
+      const eLabel = ENDLESS_MODES[state.selectedEndlessTime].label;
+      $('result-mode-label').textContent = state.mode === 'normal' ? `NORMAL // ${diff.label}` : `ENDLESS // ${eLabel}`;
       $('result-title').textContent = state.mode === 'endless' ? 'TIME UP' : (won ? 'STAGE CLEAR' : 'GAME OVER');
       $('result-score').textContent = score.toLocaleString();
       $('result-new-record').classList.toggle('hidden', !isNewRecord);
@@ -1039,7 +1055,8 @@
       const header = state.stats.won ? `通常モード(${diffLabel})をクリア。` : `通常モード(${diffLabel})に挑戦した。`;
       text = `${header}\nスコア：${state.lastScore}\n\n#ZMTQ_SPELLTRACE\n${SITE_URL}`;
     } else {
-      text = `無限モードをプレイした。\nスコア：${state.lastScore}\n\n#ZMTQ_SPELLTRACE\n${SITE_URL}`;
+      const eLabel = ENDLESS_MODES[state.selectedEndlessTime].label;
+      text = `無限モード(${eLabel})をプレイした。\nスコア：${state.lastScore}\n\n#ZMTQ_SPELLTRACE\n${SITE_URL}`;
     }
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
@@ -1074,6 +1091,14 @@
         document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.selectedDifficulty = btn.dataset.diff;
+      });
+    });
+
+    document.querySelectorAll('.time-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.time-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.selectedEndlessTime = btn.dataset.time;
       });
     });
 

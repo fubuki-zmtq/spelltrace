@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+<!--
+
+ZMTQ SPELLTRACE
+
+ソースコードへようこそ！正確に魔法を撃つ速さは鍛えられていますか？
+
+役に立たない豆知識：士気の影響はキャラクターによって違います
+
+-->
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -7,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Shippori+Mincho:wght@500;700&family=Syncopate:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -73,10 +83,16 @@
             <span class="mode-tag">TIME ATTACK</span>
             <h2>無限モード</h2>
           </div>
-          <p class="mode-desc">制限時間60秒。ランダムに出題される魔法を正確に詠唱し続け、高スコアを目指せ。</p>
-          <div class="endless-best-box">
-            <span class="label">HIGH SCORE</span>
-            <span class="value" id="rec-endless">---</span>
+          <p class="mode-desc">制限時間内にランダムに出題される魔法を正確に詠唱し続け、高スコアを目指せ。</p>
+          <div class="difficulty-selector endless-selector" role="radiogroup" aria-label="制限時間選択">
+            <button class="time-btn active" data-time="60">
+              <span class="diff-name">1 MIN</span>
+              <span class="diff-record" id="rec-endless-60">BEST: ---</span>
+            </button>
+            <button class="time-btn" data-time="180">
+              <span class="diff-name">3 MIN</span>
+              <span class="diff-record" id="rec-endless-180">BEST: ---</span>
+            </button>
           </div>
           <button id="btn-start-endless" class="primary-btn accent">START ENDLESS</button>
         </div>
@@ -85,7 +101,7 @@
       <footer class="home-footer">
         <a href="https://www.alphapolis.co.jp/novel/370742809/912041416" target="_blank" rel="noopener noreferrer" class="novel-link">
           <span class="link-badge">ORIGINAL NOVEL</span>
-          <span>ZMTQ 原作小説を読む ↗</span>
+          <span>ZMTQ 本編小説を読む ↗</span>
         </a>
       </footer>
     </section>
