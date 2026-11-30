@@ -253,5 +253,67 @@
       "duration": 30,
       "description": "30秒間、攻撃を受けない"
     }
+  },
+  {
+    "id": "atk_fruitshot",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "木の恵み、果実は堕ちる。指先に滴るは誘惑の甘露",
+        "reading": "きのめぐみ、かじつはおちる。ゆびさきにしたたるはゆうわくのかんろ",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "果汁拡酸銃",
+        "reading": "フルーツショット",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "atk_swordthrust",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "name",
+        "display": "妖精剣　突",
+        "reading": "ようせいけん　トツ",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "sp_stun_30",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "芽吹け、命燻る渇望の嘶きよ。憧れを縛り、契り実らんと手を伸ばせ",
+        "reading": "めぶけ、いのちくすぶるかつぼうのいななきよ。あこがれをしばり、ちぎりみのらんとてをのばせ",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "籠絡忍欺蔓",
+        "reading": "アイビー",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "enemy_stun",
+      "duration": 30,
+      "description": "30秒間、相手が攻撃できない"
+    }
   }
+
 ]
