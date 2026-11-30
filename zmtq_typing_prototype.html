@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZMTQ Typing Trial — Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#1a202b;--line:#394454;--ink:#edf2f8;--muted:#aab5c5;--ice:#a9d8f2;--gold:#d8c18b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#263247 0%,var(--bg) 58%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;display:flex;justify-content:center;padding:20px 14px calc(24px + env(safe-area-inset-bottom))}
+main{width:min(680px,100%);display:flex;flex-direction:column;gap:14px}
+header{text-align:center;padding:8px 0 2px}
+.kicker{letter-spacing:.22em;color:var(--gold);font-size:.75rem}
+h1{font-size:clamp(1.65rem,6vw,2.5rem);letter-spacing:.08em;margin:8px 0 4px}
+.subtitle{color:var(--muted);font-size:.9rem}
+.panel{background:linear-gradient(145deg,#202938,#171d27);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,26px);box-shadow:0 14px 40px #0003}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#11172188;border:1px solid #344052;border-radius:10px;padding:10px 5px}
+.stat small{display:block;color:var(--muted);font-size:.75rem;margin-bottom:4px}
+.stat strong{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.progress{height:5px;background:#10151e;border-radius:9px;overflow:hidden;margin-top:14px}
+.progress span{display:block;height:100%;width:0;background:var(--ice);transition:width .2s}
+.prompt-label{color:var(--gold);font-size:.78rem;letter-spacing:.12em;margin:0 0 12px}
+.prompt{font-size:clamp(1.2rem,5vw,1.75rem);font-weight:650;line-height:1.55;min-height:3em;display:flex;align-items:center}
+.romaji{font-family:ui-monospace,monospace;letter-spacing:.08em;color:var(--ice);font-size:clamp(1rem,4vw,1.3rem);margin:10px 0 18px;overflow-wrap:anywhere}
+.romaji .typed{color:#fff}
+.romaji .remaining{color:#7f91a8}
+input{width:100%;font-size:1.15rem;padding:15px 14px;border-radius:10px;border:1px solid #52647b;background:#0f151e;color:white;outline:none}
+input:focus{border-color:var(--ice);box-shadow:0 0 0 3px #a9d8f21c}
+.actions{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:13px 12px;border-radius:10px;border:1px solid #64748b;background:#293648;color:var(--ink);font-weight:650;font-size:1rem}
+button.primary{background:#dcecf6;color:#182333;border-color:#dcecf6}
+button:active{transform:translateY(1px)}
+.note{color:var(--muted);font-size:.82rem;line-height:1.6;text-align:center}
+#feedback{min-height:1.5em;color:var(--gold);text-align:center;font-size:.9rem}
+.overlay{text-align:center}
+.overlay h2{font-size:1.6rem;margin:0 0 8px}
+.overlay p{color:var(--muted);line-height:1.7}
+.hidden{display:none!important}
+@media(min-width:560px){.panel{padding:26px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">ZMTQ · TRIAL ARCHIVE</div>
+<h1>星の記憶を打て</h1>
+<div class="subtitle">Typing Trial — small prototype</div>
+</header>
+<section class="panel stats" aria-label="ゲーム状況">
+<div class="stat"><small>残り時間</small><strong id="time">60</strong></div>
+<div class="stat"><small>正解</small><strong id="score">0</strong></div>
+<div class="stat"><small>連続成功</small><strong id="combo">0</strong></div>
+</section>
+<section class="panel" id="game">
+<p class="prompt-label">ARCHIVE ENTRY</p>
+<div class="prompt" id="prompt">準備はいい？</div>
+<div class="romaji" id="romaji"><span class="remaining">ready</span></div>
+<input id="entry" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにローマ字を入力…" aria-label="タイピング入力" disabled>
+<div id="feedback">「開始」を押すと試練が始まります。</div>
+<div class="actions"><button class="primary" id="start">試練開始</button><button id="reset">やり直す</button></div>
+</section>
+<section class="panel overlay hidden" id="result">
+<h2>試練終了</h2><p id="resultText"></p><button class="primary" id="again">もう一度挑戦</button>
+</section>
+<p class="note">スマホ・PC対応の試作版。複数のローマ字表記を登録できる試作です（例：si／shi）。問題文や許容表記はあとから追加できます。</p>
+</main>
+<script>
+const questions=[
+ {jp:"氷の大魔女",answers:["korinodaimajo"]},
+ {jp:"ないなら作ればいい",answers:["nainaratsukurebaii"]},
+ {jp:"ある子ども達と星の記憶",answers:["arukodomotachitohoshinokioku"]},
+ {jp:"護王の試練",answers:["goounoshiren","gounoshiren"]},
+ {jp:"氷河坑道連邦",answers:["hyougakoudourenpou","hyogakodorenpo"]},
+ {jp:"もっと速く、もっと強く",answers:["mottohayakumottotsuyoku"]},
+ {jp:"星の記憶をつなぐ",answers:["hoshinokiokuwotsunagu"]},
+ {jp:"魔法は目的から生まれる",answers:["mahou wamokutekikaraumareru".replaceAll(" ","")]}
+ // More spellings can be added to any answers array, e.g. ["shiren","siren"] for しれん.
+];
+let idx=0,score=0,combo=0,time=60,timer=null,active=false;
+const $=id=>document.getElementById(id);
+function showQuestion(){
+ const q=questions[idx%questions.length];
+ $("prompt").textContent=q.jp;
+ $("romaji").innerHTML='<span class="remaining">'+q.answers[0]+'</span>';
+ $("entry").value="";
+ $("feedback").textContent="";
+}
+function renderTyping(){
+ const q=questions[idx%questions.length];
+ const v=$("entry").value.toLowerCase().replace(/[^a-z']/g,"");
+ const candidates=q.answers.filter(a=>a.startsWith(v));
+ if(!candidates.length){
+   $("feedback").textContent="その入力から続けられる別の打ち方も確認してみよう";
+   combo=0;$("combo").textContent=combo;return;
+ }
+ const best=candidates.reduce((a,b)=>b.length<a.length?b:a);
+ let n=v.length;
+ $("romaji").innerHTML='<span class="typed">'+best.slice(0,n)+'</span><span class="remaining">'+best.slice(n)+'</span>';
+ $("feedback").textContent=candidates.length>1?"複数の打ち方に対応中":"";
+ if(q.answers.includes(v)){
+   score++;combo++;idx++;
+   $("score").textContent=score;$("combo").textContent=combo;
+   $("feedback").textContent="正解！";
+   showQuestion();
+ }
+}
+function start(){clearInterval(timer);idx=score=combo=0;time=60;active=true;$("time").textContent=time;$("score").textContent=0;$("combo").textContent=0;$("result").classList.add("hidden");$("game").classList.remove("hidden");$("entry").disabled=false;$("start").textContent="試練中…";$("entry").focus();showQuestion();timer=setInterval(()=>{time--;$("time").textContent=time;if(time<=0)finish()},1000);}
+function finish(){clearInterval(timer);active=false;$("entry").disabled=true;$("start").textContent="試練開始";$("resultText").textContent=`${score}問正解、最大連続成功 ${combo}。記録はここから伸ばせる。`;$("result").classList.remove("hidden");}
+$("entry").addEventListener("input",()=>{if(active)renderTyping()});
+$("start").addEventListener("click",start);$("reset").addEventListener("click",start);$("again").addEventListener("click",start);
+</script>
+</body>
+</html>
