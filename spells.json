@@ -1,0 +1,257 @@
+[
+  {
+    "id": "sp_kamitonbo",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "封じられし風の魔力よ、我が命に従い風を切り蒼穹を駆ける翼となれ",
+        "reading": "ふうじられしかぜのまりょくよ、わがめいにしたがいかぜをきりそうきゅうをかけるつばさとなれ",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "式神 紙蜻蛉",
+        "reading": "しきがみ かみとんぼ",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "enemy_accuracy",
+      "value": 0.5,
+      "duration": 30,
+      "description": "30秒間、相手の攻撃の命中率が50%になる"
+    }
+  },
+  {
+    "id": "atk_igzekusu",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "今示せ、我が剣は醜悪を裂く裁きの焔",
+        "reading": "いましめせ、わがけんはしゅうあくをさくさばきのほのお",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "熱剣・断罪裂焼",
+        "reading": "ねつけん・いぐぜくす",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "atk_farches",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "集う力は火、駆ける翼は刃、糧獲る眼にお前を映すは執念の焔",
+        "reading": "つどうちからはひ、かけるつばさはやいば、かてとるまなこにおまえをうつすはしゅうねんのほむら",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "飛隼追炎弓",
+        "reading": "じ・ふぁるちぇす",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "def_glacirica",
+    "category": "defense",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "隔てるは世界、包まれるは宝。心透けるとも砕ける事は無し",
+        "reading": "へだてるはせかい、つつまれるはたから。こころすけるともくだけることはなし",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "光輪硝界結晶子",
+        "reading": "り・ぐらしりか",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "shield",
+      "description": "文字数に応じた軽減率で次の攻撃ダメージを軽減（回数蓄積）"
+    }
+  },
+  {
+    "id": "sp_iriscolor",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "七色の虹、拓くは雲、差し込む光は未だ頂きを知らず",
+        "reading": "なないろのにじ、ひらくはくも、さしこむひかりはいまだいただきをしらず",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "天昇の虹梯子",
+        "reading": "いーりすからー",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "perfect_next_double",
+      "value": 2.0,
+      "description": "次の攻撃魔法を未修正ミス0で発動するとダメージ2倍"
+    }
+  },
+  {
+    "id": "def_dierpacis",
+    "category": "defense",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "賢者の涙、愚者の血、幾星霜の嘆きと祈りに白鳩は空を統べる",
+        "reading": "けんじゃのなみだ、ぐしゃのち、いくせいそうのなげきといのりにしろはとはそらをすべる",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "平治好心の光霜",
+        "reading": "じえるぱしす",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "shield",
+      "description": "文字数に応じた軽減率で次の攻撃ダメージを軽減（回数蓄積）"
+    }
+  },
+  {
+    "id": "atk_ouka",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "花さそふ 嵐の庭の 雪ならで ふりゆくものは 我が身なりけり",
+        "reading": "はなさそふ あらしのにわの ゆきならで ふりゆくものは わがみなりけり",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "九十六の札 櫻花嵐雪風",
+        "reading": "きゅうじゅうろくのふだ おうからんせつふう",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "atk_flayer",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "name",
+        "display": "火炎走弓",
+        "reading": "ふれいやー",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "sp_amaterasu",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "天照らす祖の神よ、光り輝くその笑みを我等の糧に恵み賜え",
+        "reading": "あまてらすそのかみよ、ひかりかがやくそのえみをわれらのかてにめぐみたまえ",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "atk_buff_15",
+      "value": 1.5,
+      "duration": 30,
+      "description": "30秒間、攻撃の威力が1.5倍になる"
+    }
+  },
+  {
+    "id": "sp_moefun",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "滾る闘志は火の如く、礼節の白と淑女の黒は英雄の帰りを待つ",
+        "reading": "たぎるとうしはひのごとく、れいせつのしろとしゅくじょのくろはえいゆうのかえりをまつ",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "燃燃剛力",
+        "reading": "もえふん",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "atk_buff_20",
+      "value": 2.0,
+      "duration": 15,
+      "description": "15秒間、攻撃の威力が2倍になる"
+    }
+  },
+  {
+    "id": "sp_clamp",
+    "category": "special",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "裁きの光よ、其を蝕む悪を捕らえよ",
+        "reading": "さばきのひかりよ、それをむしばむあくをとらえよ",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "挟固光陣",
+        "reading": "くらんぷ",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "enemy_stun",
+      "duration": 20,
+      "description": "20秒間、相手が攻撃できない"
+    }
+  },
+  {
+    "id": "sp_memorabilia",
+    "category": "special",
+    "steps": [
+      {
+        "role": "name",
+        "display": "存在無キ葬出",
+        "reading": "メモラビリア",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "invincible",
+      "duration": 30,
+      "description": "30秒間、攻撃を受けない"
+    }
+  }
+]

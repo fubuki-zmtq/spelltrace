@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZMTQ SPELLTRACE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="cosmos-bg" aria-hidden="true">
+    <div class="stars-layer stars-1"></div>
+    <div class="stars-layer stars-2"></div>
+    <div class="geo-grid"></div>
+  </div>
+
+  <div id="transition-overlay" class="transition-overlay" aria-hidden="true">
+    <div class="geo-shutter top"></div>
+    <div class="geo-shutter bottom"></div>
+    <div class="geo-diamond"></div>
+  </div>
+
+  <header class="global-header">
+    <div class="brand-mini" id="brand-mini">ZMTQ // SPELLTRACE</div>
+    <div class="header-controls">
+      <button id="btn-se-toggle" class="icon-btn" title="SE切替" aria-label="効果音のオンオフ">
+        <span id="se-icon">SE: ON</span>
+      </button>
+      <button id="btn-menu-open" class="icon-btn" aria-label="メニューを開く">MENU</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="hero-emblem" aria-hidden="true">
+          <div class="emblem-ring outer"></div>
+          <div class="emblem-ring inner"></div>
+          <div class="emblem-core"></div>
+        </div>
+        <p class="subtitle">MAGIC TYPING INTERFACE</p>
+        <h1 class="game-title">ZMTQ SPELLTRACE</h1>
+      </div>
+
+      <div class="mode-container">
+        <div class="mode-card">
+          <div class="mode-header">
+            <span class="mode-tag">BATTLE</span>
+            <h2>通常モード</h2>
+          </div>
+          <p class="mode-desc">魔導人形との戦闘。攻撃・防御・特殊の3カテゴリから魔法を詠唱し撃破せよ。</p>
+          <div class="difficulty-selector" role="radiogroup" aria-label="難易度選択">
+            <button class="diff-btn active" data-diff="practice">
+              <span class="diff-name">PRACTICE</span>
+              <span class="diff-record" id="rec-practice">BEST: ---</span>
+            </button>
+            <button class="diff-btn" data-diff="challenge">
+              <span class="diff-name">CHALLENGE</span>
+              <span class="diff-record" id="rec-challenge">BEST: ---</span>
+            </button>
+            <button class="diff-btn" data-diff="master">
+              <span class="diff-name">MASTER</span>
+              <span class="diff-record" id="rec-master">BEST: ---</span>
+            </button>
+          </div>
+          <button id="btn-start-normal" class="primary-btn">START NORMAL</button>
+        </div>
+
+        <div class="mode-card">
+          <div class="mode-header">
+            <span class="mode-tag">TIME ATTACK</span>
+            <h2>無限モード</h2>
+          </div>
+          <p class="mode-desc">制限時間60秒。ランダムに出題される魔法を正確に詠唱し続け、高スコアを目指せ。</p>
+          <div class="endless-best-box">
+            <span class="label">HIGH SCORE</span>
+            <span class="value" id="rec-endless">---</span>
+          </div>
+          <button id="btn-start-endless" class="primary-btn accent">START ENDLESS</button>
+        </div>
+      </div>
+
+      <footer class="home-footer">
+        <a href="https://www.alphapolis.co.jp/novel/370742809/912041416" target="_blank" rel="noopener noreferrer" class="novel-link">
+          <span class="link-badge">ORIGINAL NOVEL</span>
+          <span>ZMTQ 原作小説を読む ↗</span>
+        </a>
+      </footer>
+    </section>
+
+    <section id="screen-game" class="screen">
+      <div id="countdown-overlay" class="countdown-overlay hidden">
+        <div class="countdown-ring"></div>
+        <span id="countdown-num" class="countdown-num">3</span>
+      </div>
+
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+      <div class="game-top-bar">
+        <button id="btn-abort" class="abort-btn">← HOME</button>
+        <div id="game-mode-badge" class="mode-badge">NORMAL // PRACTICE</div>
+        <div id="game-timer" class="timer-display">00.0s</div>
+      </div>
+
+      <div id="battle-stage" class="battle-stage hidden">
+        <div class="combatants-hud">
+          <div class="hud-panel player-hud">
+            <div class="hud-label">
+              <span>PLAYER</span>
+              <span id="player-hp-text" class="hp-num">100 / 100</span>
+            </div>
+            <div class="hp-bar-track">
+              <div id="player-hp-bar" class="hp-bar-fill player"></div>
+            </div>
+            <div id="player-buffs" class="buff-list"></div>
+          </div>
+
+          <div class="doll-arena">
+            <div id="doll-container" class="doll-container diff-practice">
+              <div class="doll-ring ring-outer"></div>
+              <div class="doll-ring ring-inner"></div>
+              <div class="doll-body">
+                <div class="doll-head"></div>
+                <div class="doll-shoulders"></div>
+                <div class="doll-torso">
+                  <div class="doll-core"></div>
+                </div>
+              </div>
+              <div class="doll-bit bit-1"></div>
+              <div class="doll-bit bit-2"></div>
+              <div class="doll-bit bit-3"></div>
+              <div class="doll-bit bit-4"></div>
+            </div>
+            <div id="damage-popup-anchor" class="damage-popup-anchor"></div>
+            <div class="enemy-intent">
+              <div id="enemy-intent-label" class="intent-label">NEXT ATTACK</div>
+              <div class="intent-bar-track">
+                <div id="enemy-intent-bar" class="intent-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-panel enemy-hud">
+            <div class="hud-label">
+              <span id="enemy-name-label">AUTOMATON</span>
+              <span id="enemy-hp-text" class="hp-num">300 / 300</span>
+            </div>
+            <div class="hp-bar-track">
+              <div id="enemy-hp-bar" class="hp-bar-fill enemy"></div>
+            </div>
+            <div id="enemy-debuffs" class="buff-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="endless-hud" class="endless-hud hidden">
+        <div class="stat-pill">
+          <span class="stat-label">SPELLS</span>
+          <span id="endless-spells" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">CHARS</span>
+          <span id="endless-chars" class="stat-val">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">MISS</span>
+          <span id="endless-misses" class="stat-val">0</span>
+        </div>
+      </div>
+
+      <div class="typing-stage">
+        <div id="category-panel" class="category-panel hidden">
+          <p class="phase-hint">SELECT CATEGORY BY TYPING</p>
+          <div class="category-grid">
+            <div class="cat-card" data-cat="attack" id="cat-card-attack">
+              <div class="cat-title">攻撃</div>
+              <div class="cat-romaji" id="cat-romaji-attack"></div>
+            </div>
+            <div class="cat-card" data-cat="defense" id="cat-card-defense">
+              <div class="cat-title">防御</div>
+              <div class="cat-romaji" id="cat-romaji-defense"></div>
+            </div>
+            <div class="cat-card" data-cat="special" id="cat-card-special">
+              <div class="cat-title">特殊</div>
+              <div class="cat-romaji" id="cat-romaji-special"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="spell-panel" class="spell-panel hidden">
+          <div class="spell-meta">
+            <span id="spell-cat-badge" class="spell-cat-badge">ATTACK</span>
+            <span id="spell-step-badge" class="spell-step-badge">STEP 1/2 : 詠唱</span>
+            <span id="spell-effect-hint" class="spell-effect-hint"></span>
+          </div>
+          <div id="spell-display-text" class="spell-display-text"></div>
+          <div id="spell-reading-text" class="spell-reading-text"></div>
+          <div id="spell-romaji-box" class="spell-romaji-box"></div>
+          <div class="progress-track">
+            <div id="typing-progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="virtual-keyboard" class="virtual-keyboard" aria-label="仮想キーボード"></div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <p id="result-mode-label" class="result-mode">NORMAL // PRACTICE</p>
+        <h2 id="result-title" class="result-title">STAGE CLEAR</h2>
+        <div class="result-score-wrap">
+          <span class="score-caption">TOTAL SCORE</span>
+          <span id="result-score" class="score-big">0</span>
+          <span id="result-new-record" class="new-record-badge hidden">NEW RECORD</span>
+        </div>
+
+        <div class="result-grid">
+          <div class="res-item">
+            <span class="res-label">発動した魔法</span>
+            <span id="res-spells" class="res-val">0</span>
+          </div>
+          <div class="res-item">
+            <span class="res-label">正しく入力した文字数</span>
+            <span id="res-chars" class="res-val">0</span>
+          </div>
+          <div class="res-item">
+            <span class="res-label">入力速度</span>
+            <span id="res-speed" class="res-val">0.00 /s</span>
+          </div>
+          <div class="res-item">
+            <span class="res-label">ミスタイプ (未修正 / 累計)</span>
+            <span id="res-misses" class="res-val">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-retry" class="primary-btn">もう一度プレイ</button>
+          <button id="btn-share-x" class="share-btn">X で共有する</button>
+          <button id="btn-back-home" class="secondary-btn">ホームへ戻る</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="menu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="modal-title">ARCHIVE &amp; MANUAL</h2>
+        <button id="btn-menu-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="howto">遊び方</button>
+        <button class="tab-btn" data-tab="spells">魔法一覧</button>
+        <button class="tab-btn" data-tab="updates">更新情報</button>
+      </div>
+      <div class="modal-body">
+        <div id="tab-howto" class="tab-pane active">
+          <h3>基本操作</h3>
+          <ul>
+            <li>PCは物理キーボード、スマートフォン・タブレットは画面下の仮想キーボードでローマ字入力します。</li>
+            <li>句読点（<code>、</code>→<code>,</code> / <code>。</code>→<code>.</code>）、中点（<code>・</code>→<code>/</code>）、長音（<code>ー</code>→<code>-</code>）、スペースも入力対象です。</li>
+            <li>ミスタイプすると誤った文字が赤色で挿入されます。そのまま正しい文字を打って進めますが、<strong>Backspaceで消して修正する</strong>と未修正ミスが減り、スコアや一部魔法の効果に有利に働きます。</li>
+          </ul>
+          <h3>通常モード</h3>
+          <ul>
+            <li>「攻撃（kougeki）」「防御（bougyo）」「特殊（tokushu）」のいずれかを入力すると、該当カテゴリの魔法が出題されます。</li>
+            <li>詠唱と魔法名の全ステップを打ち切ると魔法が発動します。</li>
+            <li>攻撃・防御は文字数が多い魔法ほど強力になります。防御は連続発動で回数が蓄積し、時間制の特殊効果は再発動で時間が延長されます。</li>
+          </ul>
+          <h3>無限モード</h3>
+          <ul>
+            <li>60秒間のタイムアタックです。カテゴリ選択なしで全魔法からランダムに出題されます。</li>
+            <li>魔法の完成数と正確性（未修正ミスの少なさ）が高スコアの鍵です。</li>
+          </ul>
+        </div>
+
+        <div id="tab-spells" class="tab-pane">
+          <div class="spell-filter-bar">
+            <button class="filter-chip active" data-filter="all">すべて</button>
+            <button class="filter-chip" data-filter="attack">攻撃</button>
+            <button class="filter-chip" data-filter="defense">防御</button>
+            <button class="filter-chip" data-filter="special">特殊</button>
+          </div>
+          <div id="spell-encyclopedia" class="spell-encyclopedia"></div>
+        </div>
+
+        <div id="tab-updates" class="tab-pane">
+          <ul id="update-log-list" class="update-log-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
