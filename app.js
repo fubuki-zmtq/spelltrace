@@ -19,7 +19,7 @@
       attackDamage: 8,
       attackInterval: 14.0,
       warningTime: 3.0,
-      clearBonus: 600
+      clearBonus: 1500
     },
     challenge: {
       id: 'challenge',
@@ -30,18 +30,18 @@
       attackDamage: 12,
       attackInterval: 11.0,
       warningTime: 2.5,
-      clearBonus: 1200
+      clearBonus: 3000
     },
     master: {
       id: 'master',
       label: 'MASTER',
       playerHp: 100,
       enemyName: 'AUTOMATON // OMEGA',
-      enemyHp: 650,
-      attackDamage: 18,
-      attackInterval: 8.5,
+      enemyHp: 520,
+      attackDamage: 15,
+      attackInterval: 9.5,
       warningTime: 2.0,
-      clearBonus: 2000
+      clearBonus: 5000
     }
   };
 
@@ -487,10 +487,11 @@
     }
   }
 
-  function calculateScore({ spellsCompleted, correctChars, elapsedSec, unfixedMisses, totalMisses, clearBonus = 0 }) {
+  function calculateScore({ mode, spellsCompleted, correctChars, elapsedSec, unfixedMisses, clearBonus = 0 }) {
     const cps = correctChars / Math.max(1, elapsedSec);
-    const accuracyPenalty = Math.max(0.25, 1 - unfixedMisses * 0.06 - totalMisses * 0.004);
-    const rawScore = spellsCompleted * 500 + correctChars * 12 + Math.round(cps * 180) + clearBonus;
+    const speedMult = mode === 'endless' ? 2000 : 1000;
+    const accuracyPenalty = Math.max(0.25, 1 - unfixedMisses * 0.06);
+    const rawScore = spellsCompleted * 50 + Math.round(cps * speedMult) + clearBonus;
     return Math.max(0, Math.round(rawScore * accuracyPenalty));
   }
 
@@ -1018,11 +1019,11 @@
     const diff = DIFFICULTIES[state.selectedDifficulty];
     const clearBonus = state.mode === 'normal' && won ? diff.clearBonus : 0;
     const score = calculateScore({
+      mode: state.mode,
       spellsCompleted: state.stats.spellsCompleted,
       correctChars: state.stats.correctChars,
       elapsedSec: state.elapsedSec,
       unfixedMisses: state.stats.unfixedMisses,
-      totalMisses: state.stats.totalMisses,
       clearBonus
     });
     state.lastScore = score;
