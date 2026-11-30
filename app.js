@@ -54,7 +54,7 @@
   const UPDATE_LOGS = [
     {
       date: '2026/11/30',
-      text: '表記・フォントを調整しました。通常モードの難易度を調整しました。'
+      text: 'デザイン・通常モードの難易度・スコア計算式等を調整しました。'
     },
     {
       date: '2026/11/30',
@@ -415,9 +415,12 @@
       }
 
       if (spell.category === 'defense' || eff.type === 'shield') {
-        const rate = Math.min(0.75, Math.max(0.50, 0.45 + len * 0.005));
-        this.defenseQueue.push(rate);
-        return { kind: 'defense', text: `SHIELD x${this.defenseQueue.length} (${Math.round(rate * 100)}%)` };
+        const stacks = len >= 36 ? 3 : len >= 16 ? 2 : 1;
+        const rate = Math.min(0.70, Math.max(0.50, 0.45 + len * 0.005));
+        for (let i = 0; i < stacks; i++) {
+          this.defenseQueue.push(rate);
+        }
+        return { kind: 'defense', text: `SHIELD +${stacks} (${Math.round(rate * 100)}%)` };
       }
 
       switch (eff.type) {
