@@ -161,6 +161,12 @@
     "category": "attack",
     "steps": [
       {
+        "role": "chant",
+        "display": "猛き鷹、熱き焔、蒼穹を駆け敵を撃ち抜け",
+        "reading": "たけきたか、あつきほのお、そうきゅうをかけてきおうちぬけ",
+        "inputType": "romaji"
+      },
+      {
         "role": "name",
         "display": "火炎走弓",
         "reading": "フレイヤー",
@@ -170,6 +176,22 @@
     "effect": {
       "type": "damage",
       "description": "文字数と正確性に応じた攻撃ダメージを与える"
+    }
+  },
+  {
+    "id": "def_mimiquick",
+    "category": "defense",
+    "steps": [
+      {
+        "role": "name",
+        "display": "召喚黒真珠・敏速宝箱貝怪",
+        "reading": "しょうかんくろしんじゅ・ミミックイック",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "shield",
+      "description": "文字数に応じた軽減率で次の攻撃ダメージを軽減（回数蓄積）"
     }
   },
   {
@@ -212,6 +234,28 @@
       "value": 2.0,
       "duration": 15,
       "description": "15秒間、攻撃の威力が2倍になる"
+    }
+  },
+  {
+    "id": "atk_gunrump",
+    "category": "attack",
+    "steps": [
+      {
+        "role": "chant",
+        "display": "歪め鉄板、溢れろ肉汁、燃え盛るこの肉塊は鉄すら穿つ夢と浪漫",
+        "reading": "ゆがめせかい、あふれろまりょく、もえさかるこのにくかいはてつすらうがつゆめとろまん",
+        "inputType": "romaji"
+      },
+      {
+        "role": "name",
+        "display": "拳で語れ 大破壊肉拳銃",
+        "reading": "こぶしでかたれ ガン・ランプ",
+        "inputType": "romaji"
+      }
+    ],
+    "effect": {
+      "type": "damage",
+      "description": "文字数と正確性に応じた攻撃ダメージを与える"
     }
   },
   {
