@@ -3,7 +3,9 @@ import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/1
 import {
   getFirestore,
   collection,
-  addDoc,
+  doc,
+  getDoc,
+  setDoc,
   query,
   where,
   orderBy,
@@ -12,10 +14,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyBXRq5p2XZViKjA251EfAqYlkMJNaD1pnA",
   authDomain: "zmtq-spelltrace.firebaseapp.com",
@@ -25,9 +23,7 @@ const firebaseConfig = {
   appId: "1:162843509072:web:a018c24d04381f8bb0ec55"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -35,7 +31,6 @@ let currentUid = null;
 let currentModeKey = "normal_practice";
 let hasSubmittedThisResult = false;
 
-// 起動時に匿名ログイン
 signInAnonymously(auth)
   .then((cred) => {
     currentUid = cred.user.uid;
@@ -44,7 +39,6 @@ signInAnonymously(auth)
     console.error("Firebase匿名認証エラー:", err);
   });
 
-// リザルト画面の表示文字列からモードキーを判定
 function detectModeKey(labelText) {
   const t = (labelText || "").toUpperCase();
   if (t.includes("PRACTICE")) return "normal_practice";
@@ -55,7 +49,6 @@ function detectModeKey(labelText) {
   return null;
 }
 
-// HTMLエスケープ（XSS対策）
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -65,7 +58,6 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// ランキング一覧を読み込んで表示
 async function loadRanking(modeKey) {
   const listEl = document.getElementById("ranking-list");
   if (!listEl) return;
@@ -87,8 +79,8 @@ async function loadRanking(modeKey) {
 
     let html = "";
     let rank = 1;
-    snap.forEach((doc) => {
-      const d = doc.data();
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
       const rankClass = rank <= 3 ? `rank-${rank}` : "";
       html += `
         <div class="ranking-row ${rankClass}">
@@ -105,11 +97,10 @@ async function loadRanking(modeKey) {
     listEl.innerHTML = html;
   } catch (err) {
     console.error("ランキング取得エラー:", err);
-    listEl.innerHTML = '<p class="ranking-empty">読み込みに失敗しました（コンソールを確認してください）</p>';
+    listEl.innerHTML = '<p class="ranking-empty">読み込みに失敗しました</p>';
   }
 }
 
-// スコア送信処理
 async function submitScore() {
   const nameInput = document.getElementById("ranking-player-name");
   const sendBtn = document.getElementById("btn-submit-ranking");
@@ -148,11 +139,23 @@ async function submitScore() {
   }
 
   sendBtn.disabled = true;
-  statusEl.textContent = "送信中...";
+  statusEl.textContent = "確認中...";
   statusEl.className = "ranking-status";
 
   try {
-    await addDoc(collection(db, "rankings"), {
+    const docId = `${mode}_${currentUid}`;
+    const docRef = doc(db, "rankings", docId);
+    const existing = await getDoc(docRef);
+
+    // すでに登録済みで、今回のスコアが自己ベスト以下なら上書きしない
+    if (existing.exists() && existing.data().score >= score) {
+      hasSubmittedThisResult = true;
+      statusEl.textContent = `登録済みの自己ベスト（${Number(existing.data().score).toLocaleString()}点）の方が高いため維持しました。`;
+      statusEl.className = "ranking-status";
+      return;
+    }
+
+    await setDoc(docRef, {
       mode,
       name,
       score,
@@ -161,10 +164,16 @@ async function submitScore() {
       uid: currentUid,
       createdAt: serverTimestamp()
     });
+
     localStorage.setItem("spelltrace_player_name", name);
     hasSubmittedThisResult = true;
-    statusEl.textContent = "ランキングに登録しました！";
+    statusEl.textContent = existing.exists()
+      ? "自己ベストを更新しました！"
+      : "ランキングに登録しました！";
     statusEl.className = "ranking-status";
+
+    // 裏でランキング表示も最新化
+    loadRanking(currentModeKey);
   } catch (err) {
     console.error("スコア登録エラー:", err);
     sendBtn.disabled = false;
@@ -173,22 +182,27 @@ async function submitScore() {
   }
 }
 
-// 初期化・イベント設定
 document.addEventListener("DOMContentLoaded", () => {
-  // 前回のプレイヤー名を復元
   const nameInput = document.getElementById("ranking-player-name");
   const savedName = localStorage.getItem("spelltrace_player_name");
   if (nameInput && savedName) nameInput.value = savedName;
 
-  // 登録ボタン
   document.getElementById("btn-submit-ranking")?.addEventListener("click", submitScore);
 
-  // ランキングタブが開かれたら読み込み
+  // ランキングタブを開いたときに最新を取得
   document.querySelectorAll('.tab-btn[data-tab="ranking"]').forEach((btn) => {
     btn.addEventListener("click", () => loadRanking(currentModeKey));
   });
 
-  // ランキング内のモード切替ボタン
+  // MENUボタンを押したとき、すでにランキングタブが開いていれば最新を取得
+  document.getElementById("btn-menu-open")?.addEventListener("click", () => {
+    const rankingPane = document.getElementById("tab-ranking");
+    if (rankingPane && rankingPane.classList.contains("active")) {
+      loadRanking(currentModeKey);
+    }
+  });
+
+  // モード切替時に最新を取得
   const modeTabs = document.getElementById("ranking-mode-tabs");
   if (modeTabs) {
     modeTabs.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -201,7 +215,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // リザルト画面が表示されたタイミングを自動検知
   const resultScreen = document.getElementById("screen-result");
   if (resultScreen) {
     const observer = new MutationObserver(() => {
@@ -212,7 +225,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const sendBtn = document.getElementById("btn-submit-ranking");
       const statusEl = document.getElementById("ranking-submit-status");
 
-      // GAME OVER（敗北）のときは登録欄を隠す
       if (titleText.includes("OVER") || titleText.includes("DEFEAT")) {
         box?.classList.add("hidden");
       } else {
