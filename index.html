@@ -251,6 +251,15 @@ ZMTQ SPELLTRACE
             <span id="res-misses" class="res-val">0 / 0</span>
           </div>
         </div>
+        
+        <div id="ranking-submit-box" class="ranking-submit-box hidden">
+          <p class="ranking-submit-label">RANKING ENTRY</p>
+          <div class="ranking-input-row">
+            <input type="text" id="ranking-player-name" class="ranking-input" maxlength="16" placeholder="名前 (16文字以内)">
+            <button id="btn-submit-ranking" class="ranking-send-btn">登録</button>
+          </div>
+          <p id="ranking-submit-status" class="ranking-status"></p>
+        </div>
 
         <div class="result-actions">
           <button id="btn-retry" class="primary-btn">もう一度プレイ</button>
@@ -271,6 +280,7 @@ ZMTQ SPELLTRACE
         <button class="tab-btn active" data-tab="howto">遊び方</button>
         <button class="tab-btn" data-tab="spells">魔法一覧</button>
         <button class="tab-btn" data-tab="updates">更新情報</button>
+        <button class="tab-btn" data-tab="ranking">ランキング</button>
       </div>
       <div class="modal-body">
         <div id="tab-howto" class="tab-pane active">
@@ -306,10 +316,25 @@ ZMTQ SPELLTRACE
         <div id="tab-updates" class="tab-pane">
           <ul id="update-log-list" class="update-log-list"></ul>
         </div>
+
+        <div id="tab-ranking" class="tab-pane">
+          <div class="spell-filter-bar" id="ranking-mode-tabs">
+            <button class="filter-chip active" data-mode="normal_practice">PRACTICE</button>
+            <button class="filter-chip" data-mode="normal_challenge">CHALLENGE</button>
+            <button class="filter-chip" data-mode="normal_master">MASTER</button>
+            <button class="filter-chip" data-mode="endless_60">無限 1MIN</button>
+            <button class="filter-chip" data-mode="endless_180">無限 3MIN</button>
+          </div>
+          <div id="ranking-list" class="ranking-list">
+            <p class="ranking-empty">読み込み中...</p>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
 
   <script src="./app.js"></script>
+  <script type="module" src="./ranking.js"></script>
 </body>
 </html>
