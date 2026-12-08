@@ -95,6 +95,21 @@ ZMTQ SPELLTRACE
             </button>
           </div>
           <button id="btn-start-endless" class="primary-btn accent">START ENDLESS</button>
+
+          
+        </div>
+
+        <div class="mode-card battle-mode-card">
+          <div class="mode-card-head">
+            <span class="mode-tag battle">ONLINE BATTLE</span>
+            <span class="mode-record">1 vs 1 SPEED RACE</span>
+          </div>
+          <h2 class="mode-title">対戦モード</h2>
+          <p class="mode-desc">先着順マッチングで1対1の詠唱スピード勝負。全15魔法を先に打ち切るか、5分時点でより進んでいた方の勝利。</p>
+          <div class="battle-name-row">
+            <input type="text" id="battle-player-name" class="ranking-input" maxlength="16" placeholder="プレイヤー名 (16文字以内)">
+          </div>
+          <button id="btn-enter-battle" class="start-btn battle-start-btn">ルーム入室</button>
         </div>
       </div>
 
@@ -183,6 +198,27 @@ ZMTQ SPELLTRACE
         <div class="stat-pill">
           <span class="stat-label">MISS</span>
           <span id="endless-misses" class="stat-val">0</span>
+        </div>
+      </div>
+
+      <div id="battle-race-hud" class="battle-race-hud hidden">
+        <div class="race-track me">
+          <div class="race-track-head">
+            <span class="race-name" id="race-me-name">YOU</span>
+            <span class="race-stat" id="race-me-stat">0 / 15 (0%)</span>
+          </div>
+          <div class="race-bar-bg">
+            <div class="race-bar-fill me" id="race-me-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="race-track opp">
+          <div class="race-track-head">
+            <span class="race-name" id="race-opp-name">OPPONENT</span>
+            <span class="race-stat" id="race-opp-stat">0 / 15 (0%)</span>
+          </div>
+          <div class="race-bar-bg">
+            <div class="race-bar-fill opp" id="race-opp-bar" style="width: 0%;"></div>
+          </div>
         </div>
       </div>
 
@@ -334,7 +370,67 @@ ZMTQ SPELLTRACE
     </div>
   </div>
 
+  <!-- 対戦ロビー（マッチング待機／準備OK待機） -->
+  <div id="battle-lobby-overlay" class="battle-overlay hidden">
+    <div class="battle-modal">
+      <p class="battle-modal-tag">ONLINE BATTLE // LOBBY</p>
+      <h2 id="battle-lobby-title" class="battle-modal-title">マッチング待機中...</h2>
+      <p id="battle-lobby-sub" class="battle-modal-sub">対戦相手が入室するのを待っています</p>
+
+      <div id="battle-match-box" class="battle-match-box hidden">
+        <div class="battle-vs-row">
+          <div class="battle-player-chip me">
+            <span class="chip-name" id="lobby-me-name">---</span>
+            <span class="chip-ready" id="lobby-me-ready">待機中</span>
+          </div>
+          <span class="battle-vs-text">VS</span>
+          <div class="battle-player-chip opp">
+            <span class="chip-name" id="lobby-opp-name">---</span>
+            <span class="chip-ready" id="lobby-opp-ready">待機中</span>
+          </div>
+        </div>
+        <p id="battle-ready-timer" class="battle-ready-timer">開始まで最大 10 秒</p>
+        <button id="btn-battle-ready" class="start-btn battle-start-btn">準備 OK</button>
+      </div>
+
+      <button id="btn-battle-cancel" class="battle-cancel-btn">退室する</button>
+    </div>
+  </div>
+
+  <!-- 対戦リザルト -->
+  <div id="battle-result-overlay" class="battle-overlay hidden">
+    <div class="battle-modal battle-result-modal">
+      <p class="battle-modal-tag">ONLINE BATTLE // RESULT</p>
+      <h2 id="battle-res-title" class="battle-res-title">VICTORY</h2>
+      <p id="battle-res-reason" class="battle-modal-sub"></p>
+
+      <div class="battle-res-compare">
+        <div class="battle-res-card me">
+          <div class="res-card-name" id="bres-me-name">YOU</div>
+          <div class="res-card-score" id="bres-me-score">0</div>
+          <div class="res-card-detail" id="bres-me-detail">0/15 ・ 0.00 /s</div>
+        </div>
+        <div class="battle-res-card opp">
+          <div class="res-card-name" id="bres-opp-name">OPPONENT</div>
+          <div class="res-card-score" id="bres-opp-score">0</div>
+          <div class="res-card-detail" id="bres-opp-detail">0/15 ・ 0.00 /s</div>
+        </div>
+      </div>
+
+      <div class="battle-res-my-stats">
+        <span>正解打鍵: <strong id="bres-my-chars">0</strong></span>
+        <span>ミス(未修正/累計): <strong id="bres-my-misses">0 / 0</strong></span>
+      </div>
+
+      <div class="battle-res-actions">
+        <button id="btn-battle-rematch" class="start-btn battle-start-btn">もう一度ルーム入室</button>
+        <button id="btn-battle-exit" class="battle-cancel-btn">ルーム退室</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./app.js"></script>
   <script type="module" src="./ranking.js"></script>
+  <script type="module" src="./battle.js"></script>
 </body>
 </html>

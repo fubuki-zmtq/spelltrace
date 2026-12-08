@@ -830,6 +830,10 @@
   }
 
   function handleInputKey(rawKey) {
+    if (window.SpellTraceBattle?.isPlaying?.()) {
+      window.SpellTraceBattle.handleKey(rawKey);
+      return;
+    }
     if (state.phase !== 'playing') return;
 
     if (rawKey === 'Backspace') {
@@ -1158,7 +1162,8 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (state.phase !== 'playing') return;
+      const battlePlaying = window.SpellTraceBattle?.isPlaying?.();
+      if (state.phase !== 'playing' && !battlePlaying) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === ' ' || e.key === 'Backspace' || e.key === '/') e.preventDefault();
       handleInputKey(e.key);
@@ -1174,6 +1179,22 @@
     updateHomeRecords();
     await loadSpells();
     renderEncyclopedia('all');
+    
+    window.SpellTraceBridge = {
+      TypingEngine,
+      sound,
+      CATEGORY_CONFIG,
+      calculateScore,
+      getSpells: () => state.spells,
+      switchScreen,
+      flashVirtualKey,
+      setKeyGuideChar: (ch) => {
+        document.querySelectorAll('.kb-key.guide').forEach((el) => el.classList.remove('guide'));
+        if (!ch) return;
+        const el = document.querySelector(`.kb-key[data-key="${CSS.escape(ch)}"]`);
+        if (el) el.classList.add('guide');
+      }
+    };
   }
 
   init();
